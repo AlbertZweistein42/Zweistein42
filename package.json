@@ -1,0 +1,22 @@
+{
+  "name": "zweistein42-marktforschung",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DACH-Marktforschung für natürliche Vitalstoffe und Tiernahrung",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "chart.js": "^4.5.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vite": "^7.1.3",
+    "vitest": "^3.2.4"
+  }
+}

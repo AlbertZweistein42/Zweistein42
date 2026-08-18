@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zweistein42 · Marktforschung DACH</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="rail">
+        <p class="brand-kicker">Zweistein42</p>
+        <h1 class="brand">Marktforschung</h1>
+        <p class="brand-sub">Paneon · Mensch &amp; Tier · DACH</p>
+        <nav aria-label="Abschnitte">
+          <a href="#ueberblick" data-nav="ueberblick">Überblick</a>
+          <a href="#mensch" data-nav="mensch">Mensch</a>
+          <a href="#tier" data-nav="tier">Tier</a>
+          <a href="#wettbewerb" data-nav="wettbewerb">Wettbewerb</a>
+          <a href="#strategie" data-nav="strategie">Strategie</a>
+          <a href="#quellen" data-nav="quellen">Quellen</a>
+        </nav>
+        <p class="rail-note">
+          Sekundärrecherche August 2026. Filter gelten für Kennzahlen, Wettbewerber und Hinweise.
+        </p>
+      </aside>
+      <div class="workspace">
+        <form class="filters" aria-label="Filter">
+          <label>
+            Markt
+            <select id="country">
+              <option value="DACH">DACH</option>
+              <option value="DE">Deutschland</option>
+              <option value="AT">Österreich</option>
+              <option value="CH">Schweiz</option>
+            </select>
+          </label>
+          <label>
+            Segment
+            <select id="segment">
+              <option value="both">Mensch &amp; Tier</option>
+              <option value="mensch">Nur Mensch</option>
+              <option value="tier">Nur Tier</option>
+            </select>
+          </label>
+          <label class="grow">
+            Suche
+            <input id="query" type="search" placeholder="z. B. Direktvertrieb, ANiFiT, Longevity" />
+          </label>
+        </form>
+        <main id="view"></main>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
