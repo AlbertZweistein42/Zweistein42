@@ -268,6 +268,29 @@ td {
   color: var(--ok);
 }
 
+.disclosure-veroeffentlicht {
+  background: #dce8d6;
+  color: var(--ok);
+}
+
+.disclosure-hinterlegt-kostenpflichtig {
+  background: #f1e4bc;
+}
+
+.disclosure-marke-keine-eigene-bilanz {
+  background: #e4ddcb;
+  color: var(--moss);
+}
+
+.disclosure-keine-offenlegungspflicht {
+  background: #f3d3c6;
+  color: var(--danger);
+}
+
+.note-panel {
+  border-left: 4px solid var(--sand);
+}
+
 .insight.kind-chance {
   border-top: 4px solid var(--ok);
 }

@@ -1,10 +1,18 @@
 import Chart from "chart.js/auto";
 import type { ChartConfiguration } from "chart.js";
+import { companies } from "./data/companies";
 import { competitors } from "./data/competitors";
 import { insights, recommendations, swot } from "./data/insights";
 import { metrics } from "./data/markets";
 import { sources } from "./data/sources";
 import {
+  balanceTimeline,
+  companiesWithBalance,
+  disclosureLabel,
+  latestBalance,
+} from "./lib/companies";
+import {
+  filterCompanies,
   filterCompetitors,
   filterInsights,
   filterMetrics,
@@ -13,9 +21,9 @@ import {
   parseCountry,
   parseSegment,
 } from "./lib/filters";
-import { changeClass, escapeHtml, formatChange, formatValue } from "./lib/format";
+import { changeClass, escapeHtml, formatChange, formatMoney, formatValue } from "./lib/format";
 import { channelMix, headlineMetrics, nemForecast, paneonFitScore, petMix } from "./lib/kpis";
-import type { Filters, ViewId } from "./types";
+import type { Company, Filters, ViewId } from "./types";
 import { VIEWS } from "./types";
 
 const chartRegistry = new Map<string, Chart>();
@@ -66,6 +74,10 @@ export function renderApp(): void {
     case "wettbewerb":
       main.innerHTML = renderCompetition(filters);
       drawOverlapChart(filters);
+      break;
+    case "bilanzen":
+      main.innerHTML = renderBilanzen(filters);
+      drawBalanceChart(filters);
       break;
     case "strategie":
       main.innerHTML = renderStrategy(filters);
@@ -216,6 +228,95 @@ function renderCompetition(filters: Filters): string {
       </div>
     </section>
   `;
+}
+
+function renderBilanzen(filters: Filters): string {
+  const rows = filterCompanies(companies, filters);
+  const withBalance = companiesWithBalance(rows).length;
+  return `
+    <header class="view-head">
+      <p class="eyebrow">Wettbewerber-Bilanzen</p>
+      <h1>Bilanzvergleich der zehn Anbieter</h1>
+      <p class="lede">
+        Zehn direkte oder benachbarte Wettbewerber im Direktvertrieb natürlicher Tier- und
+        Vitalstoffnahrung. Verglichen wird die Bilanzsumme – die einzige Kennzahl, die für
+        einen Teil dieser Privatfirmen öffentlich belegbar ist.
+      </p>
+    </header>
+    <section class="panel note-panel">
+      <h2>Was öffentlich verfügbar ist – und was nicht</h2>
+      <p class="muted">
+        Umsatz und Gewinn sind für diese meist kleinen, privaten Gesellschaften nicht
+        frei verfügbar: Kleine deutsche GmbHs hinterlegen im Bundesanzeiger nur Bilanzen
+        ohne Gewinn-und-Verlust-Rechnung, deren Werte zudem hinter Bezahl-Datenbanken liegen.
+        Österreichische Firmen (Vivaldi, PERRO) veröffentlichen dagegen komplette
+        Jahresabschlüsse über das Firmenbuch, die Schweizer Anifit AG unterliegt keiner
+        Offenlegungspflicht. Nur belegte Zahlen sind eingetragen – nichts ist geschätzt.
+      </p>
+    </section>
+    <section class="panel">
+      <h2>Bilanzsumme im Zeitverlauf (offengelegte Jahresabschlüsse)</h2>
+      <p class="muted">${
+        withBalance > 0
+          ? "Nur Firmen mit frei zugänglichem Jahresabschluss erscheinen in der Kurve."
+          : "Für die aktuelle Filterauswahl liegt kein offener Jahresabschluss vor."
+      }</p>
+      <canvas id="chart-balance" aria-label="Bilanzsumme im Zeitverlauf"></canvas>
+    </section>
+    <section class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Anbieter</th>
+              <th>Land</th>
+              <th>Segment</th>
+              <th>Kanal</th>
+              <th>Gegründet</th>
+              <th>Offenlegung</th>
+              <th>Aktuellste Bilanzsumme</th>
+              <th>Quelle</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(companyRow).join("") || emptyRow(8)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function companyRow(company: Company): string {
+  const latest = latestBalance(company);
+  const balanceCell =
+    latest?.totalAssetsEur !== undefined
+      ? `<strong>${escapeHtml(formatMoney(latest.totalAssetsEur, "€"))}</strong>
+         <div class="muted">${latest.year}${
+           latest.equityRatioPct !== undefined
+             ? ` · EK-Quote ${escapeHtml(formatChange(latest.equityRatioPct).replace("+", ""))}`
+             : ""
+         }</div>`
+      : `<span class="muted">nicht öffentlich</span>`;
+  return `
+    <tr>
+      <td>
+        <strong>${escapeHtml(company.name)}</strong>
+        <div class="muted">${escapeHtml(company.legalName)} · ${escapeHtml(company.hq)}</div>
+        <div class="muted">${escapeHtml(company.financeNote)}</div>
+      </td>
+      <td>${company.countries.map((c) => escapeHtml(c)).join(", ")}</td>
+      <td>${segmentLabel(company.segment)}</td>
+      <td>${escapeHtml(company.channel)}</td>
+      <td>${company.foundedYear ?? "—"}</td>
+      <td>${disclosureBadge(company.disclosure)}</td>
+      <td>${balanceCell}</td>
+      <td><code>${escapeHtml(company.sourceId)}</code></td>
+    </tr>`;
+}
+
+function disclosureBadge(disclosure: Company["disclosure"]): string {
+  return `<span class="badge disclosure-${disclosure}">${escapeHtml(disclosureLabel(disclosure))}</span>`;
 }
 
 function renderStrategy(filters: Filters): string {
@@ -407,6 +508,7 @@ const palette = {
   forest: "#2d4a32",
   copper: "#b85c38",
   sand: "#c4a35a",
+  moss: "#5e7a5c",
 };
 
 function drawChannelChart(): void {
@@ -472,6 +574,39 @@ function drawForecastChart(): void {
 
 function drawPetDetailChart(): void {
   drawPetBars("chart-pet-detail");
+}
+
+function drawBalanceChart(filters: Filters): void {
+  const rows = filterCompanies(companies, filters);
+  const { years, series } = balanceTimeline(rows);
+  if (years.length === 0) {
+    destroyChart("chart-balance");
+    return;
+  }
+  const lineColors = [palette.forest, palette.copper, palette.sand, palette.moss];
+  const datasets = [...series.entries()].map(([name, byYear], index) => ({
+    label: name,
+    data: years.map((year) => byYear.get(year) ?? null),
+    borderColor: lineColors[index % lineColors.length],
+    backgroundColor: lineColors[index % lineColors.length],
+    spanGaps: false,
+    tension: 0.2,
+  }));
+  makeChart("chart-balance", {
+    type: "line",
+    data: { labels: years.map((year) => String(year)), datasets },
+    options: {
+      plugins: { legend: { position: "bottom" } },
+      scales: {
+        y: {
+          title: { display: true, text: "Bilanzsumme (Mio. €)" },
+          ticks: {
+            callback: (value) => `${(Number(value) / 1e6).toLocaleString("de-DE")}`,
+          },
+        },
+      },
+    },
+  });
 }
 
 function drawOverlapChart(filters: Filters): void {

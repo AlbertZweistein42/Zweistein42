@@ -1,4 +1,5 @@
 import type {
+  Company,
   Competitor,
   Country,
   Filters,
@@ -43,6 +44,18 @@ export function filterCompetitors(items: Competitor[], filters: Filters): Compet
       segmentMatches(item.segment, filters.segment) &&
       includesQuery(
         `${item.name} ${item.channel} ${item.positioning} ${item.note}`,
+        filters.query,
+      ),
+  );
+}
+
+export function filterCompanies(items: Company[], filters: Filters): Company[] {
+  return items.filter(
+    (item) =>
+      countryMatches(item.countries, filters.country) &&
+      segmentMatches(item.segment, filters.segment) &&
+      includesQuery(
+        `${item.name} ${item.legalName} ${item.hq} ${item.channel} ${item.financeNote}`,
         filters.query,
       ),
   );

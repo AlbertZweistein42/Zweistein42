@@ -29,6 +29,36 @@ export interface Competitor {
   note: string;
 }
 
+export type Disclosure =
+  | "veroeffentlicht"
+  | "hinterlegt-kostenpflichtig"
+  | "marke-keine-eigene-bilanz"
+  | "keine-offenlegungspflicht";
+
+export interface BalancePoint {
+  year: number;
+  totalAssetsEur?: number;
+  equityEur?: number;
+  equityRatioPct?: number;
+}
+
+export interface Company {
+  id: string;
+  name: string;
+  legalName: string;
+  segment: Segment;
+  countries: Country[];
+  hq: string;
+  foundedYear?: number;
+  register: string;
+  channel: string;
+  employees?: string;
+  disclosure: Disclosure;
+  balance: BalancePoint[];
+  financeNote: string;
+  sourceId: string;
+}
+
 export interface Insight {
   id: string;
   title: string;
@@ -74,6 +104,7 @@ export const VIEWS = [
   "mensch",
   "tier",
   "wettbewerb",
+  "bilanzen",
   "strategie",
   "quellen",
 ] as const;
