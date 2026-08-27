@@ -1,0 +1,400 @@
+:root {
+  --ink: #1c2416;
+  --forest: #2d4a32;
+  --moss: #5e7a5c;
+  --leaf: #8aa37a;
+  --paper: #f3ecdc;
+  --card: #fffaf1;
+  --line: #d8ccb4;
+  --copper: #b85c38;
+  --sand: #c4a35a;
+  --danger: #8c2f1b;
+  --ok: #2f6b3a;
+  --shadow: 0 18px 40px rgba(28, 36, 22, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(184, 92, 56, 0.08), transparent 50%),
+    linear-gradient(180deg, #efe6d2 0%, var(--paper) 220px);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", sans-serif;
+}
+
+h1,
+h2,
+h3,
+.brand {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: var(--forest);
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+.rail {
+  padding: 2rem 1.4rem;
+  background: var(--forest);
+  color: #f4efe4;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.72rem;
+  margin: 0;
+  color: var(--sand);
+}
+
+.brand {
+  margin: 0.4rem 0 0;
+  font-size: 2rem;
+  color: #fffaf1;
+}
+
+.brand-sub {
+  margin: 0.4rem 0 1.8rem;
+  color: #d7e0d1;
+}
+
+.rail nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rail nav a {
+  color: #f4efe4;
+  text-decoration: none;
+  padding: 0.45rem 0.65rem;
+  border-radius: 999px;
+}
+
+.rail nav a.is-active,
+.rail nav a:hover {
+  background: rgba(255, 250, 241, 0.12);
+}
+
+.rail-note {
+  margin-top: 2rem;
+  font-size: 0.85rem;
+  color: #d7e0d1;
+  line-height: 1.45;
+}
+
+.workspace {
+  padding: 1.4rem 2rem 3rem;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1.4rem;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: rgba(243, 236, 220, 0.92);
+  backdrop-filter: blur(8px);
+  padding: 0.8rem 0;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.filters .grow {
+  flex: 1;
+}
+
+select,
+input {
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.view-head h1 {
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+  margin: 0.2rem 0 0.6rem;
+  max-width: 18ch;
+}
+
+.lede {
+  max-width: 62ch;
+  font-size: 1.08rem;
+  line-height: 1.55;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  color: var(--copper);
+  margin: 0;
+}
+
+.kpi-grid,
+.card-grid,
+.split,
+.swot {
+  display: grid;
+  gap: 1rem;
+}
+
+.kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.split,
+.swot {
+  grid-template-columns: 1fr 1fr;
+}
+
+.card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.kpi,
+.panel,
+.insight {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--shadow);
+}
+
+.kpi-label {
+  margin: 0;
+  color: var(--moss);
+  font-size: 0.92rem;
+}
+
+.kpi-value {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.8rem;
+  margin: 0.25rem 0;
+}
+
+.kpi-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+}
+
+.muted {
+  color: var(--moss);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.change-up {
+  color: var(--ok);
+}
+
+.change-down {
+  color: var(--danger);
+}
+
+.change-flat {
+  color: var(--moss);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.75rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: #eee4cc;
+}
+
+.badge-hoch {
+  background: #f3d3c6;
+  color: var(--danger);
+}
+
+.badge-mittel {
+  background: #f1e4bc;
+}
+
+.badge-gering {
+  background: #dce8d6;
+  color: var(--ok);
+}
+
+.disclosure-veroeffentlicht {
+  background: #dce8d6;
+  color: var(--ok);
+}
+
+.disclosure-hinterlegt-kostenpflichtig {
+  background: #f1e4bc;
+}
+
+.disclosure-marke-keine-eigene-bilanz {
+  background: #e4ddcb;
+  color: var(--moss);
+}
+
+.disclosure-keine-offenlegungspflicht {
+  background: #f3d3c6;
+  color: var(--danger);
+}
+
+.note-panel {
+  border-left: 4px solid var(--sand);
+}
+
+.insight.kind-chance {
+  border-top: 4px solid var(--ok);
+}
+
+.insight.kind-risiko {
+  border-top: 4px solid var(--copper);
+}
+
+.insight.kind-trend {
+  border-top: 4px solid var(--sand);
+}
+
+.swot-staerken {
+  border-top: 5px solid var(--ok);
+}
+
+.swot-schwaechen {
+  border-top: 5px solid var(--sand);
+}
+
+.swot-chancen {
+  border-top: 5px solid var(--leaf);
+}
+
+.swot-risiken {
+  border-top: 5px solid var(--copper);
+}
+
+.recs {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.recs li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.9rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+}
+
+.prio {
+  font-family: Fraunces, serif;
+  background: var(--forest);
+  color: #fffaf1;
+  width: 2.4rem;
+  height: 2.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.source-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.source-list li {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.empty {
+  padding: 1rem;
+  background: var(--card);
+  border-radius: 12px;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .rail {
+    height: auto;
+    position: relative;
+  }
+
+  .rail nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .split,
+  .swot,
+  .filters {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}
+
+@media print {
+  .rail,
+  .filters {
+    display: none;
+  }
+
+  .shell {
+    display: block;
+  }
+}
