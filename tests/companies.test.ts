@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { companies } from "../src/data/companies";
 import { sources } from "../src/data/sources";
-import { balanceTimeline, companiesWithBalance, latestBalance } from "../src/lib/companies";
+import {
+  balanceTimeline,
+  companiesWithBalance,
+  latestBalance,
+  structureRows,
+} from "../src/lib/companies";
 import { filterCompanies } from "../src/lib/filters";
 
 describe("company data integrity", () => {
@@ -45,18 +50,39 @@ describe("latestBalance", () => {
 });
 
 describe("companiesWithBalance", () => {
-  it("only surfaces the Austrian filers with open accounts", () => {
+  it("surfaces the filers with an open, figure-bearing account", () => {
     const ids = companiesWithBalance(companies).map((company) => company.id).sort();
-    expect(ids).toEqual(["perro", "vivaldi"]);
+    expect(ids).toEqual(["perro", "vet-concept", "vivaldi"]);
   });
 });
 
 describe("balanceTimeline", () => {
   it("unions the years and keeps them sorted", () => {
     const { years, series } = balanceTimeline(companies);
-    expect(years).toEqual([2017, 2020, 2021, 2022, 2023, 2024]);
+    expect(years).toEqual([2017, 2019, 2020, 2021, 2022, 2023, 2024]);
     expect(series.get("PERRO")?.get(2024)).toBe(2278008);
     expect(series.get("Vivaldi")?.get(2017)).toBe(1190000);
+    expect(series.get("Vet-Concept")?.get(2019)).toBe(60600000);
+  });
+});
+
+describe("structureRows", () => {
+  it("splits assets and liabilities only for full disclosures", () => {
+    const rows = structureRows(companies);
+    // Vet-Concept has a total but no equity/asset breakdown, so it is excluded.
+    expect(rows.map((row) => row.label)).toEqual(["Vivaldi 2017", "PERRO 2024"]);
+    const perro = rows.find((row) => row.label === "PERRO 2024");
+    expect(perro?.equity).toBe(1217267);
+    expect(perro?.debt).toBe(2278008 - 1217267);
+    expect(Math.round(perro?.equityRatioPct ?? 0)).toBe(53);
+  });
+});
+
+describe("natura vitalis mapping", () => {
+  it("is resolved to the Essen Vitalstoffe GmbH", () => {
+    const company = companies.find((item) => item.id === "natura-vital");
+    expect(company?.legalName).toBe("natura vitalis GmbH");
+    expect(company?.register).toContain("14708");
   });
 });
 

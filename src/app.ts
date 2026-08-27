@@ -10,6 +10,7 @@ import {
   companiesWithBalance,
   disclosureLabel,
   latestBalance,
+  structureRows,
 } from "./lib/companies";
 import {
   filterCompanies,
@@ -78,6 +79,7 @@ export function renderApp(): void {
     case "bilanzen":
       main.innerHTML = renderBilanzen(filters);
       drawBalanceChart(filters);
+      drawStructureChart(filters);
       break;
     case "strategie":
       main.innerHTML = renderStrategy(filters);
@@ -258,10 +260,18 @@ function renderBilanzen(filters: Filters): string {
       <h2>Bilanzsumme im Zeitverlauf (offengelegte Jahresabschlüsse)</h2>
       <p class="muted">${
         withBalance > 0
-          ? "Nur Firmen mit frei zugänglichem Jahresabschluss erscheinen in der Kurve."
+          ? "Logarithmische Skala: Vet-Concept (60,6 Mio. €) ist rund 25× größer als die österreichischen Anbieter. Nur Firmen mit offenem Jahresabschluss erscheinen."
           : "Für die aktuelle Filterauswahl liegt kein offener Jahresabschluss vor."
       }</p>
       <canvas id="chart-balance" aria-label="Bilanzsumme im Zeitverlauf"></canvas>
+    </section>
+    <section class="panel">
+      <h2>Bilanzstruktur: Mittelherkunft und -verwendung</h2>
+      <p class="muted">
+        Aktiva (Anlage- vs. Umlaufvermögen) neben Passiva (Eigen- vs. Fremdkapital) –
+        nur für Anbieter mit vollständig offengelegtem Jahresabschluss (PERRO, Vivaldi).
+      </p>
+      <canvas id="chart-structure" aria-label="Bilanzstruktur Aktiva und Passiva"></canvas>
     </section>
     <section class="panel">
       <div class="table-wrap">
@@ -303,6 +313,11 @@ function companyRow(company: Company): string {
       <td>
         <strong>${escapeHtml(company.name)}</strong>
         <div class="muted">${escapeHtml(company.legalName)} · ${escapeHtml(company.hq)}</div>
+        <div class="muted">${escapeHtml(company.register)}${
+          company.shareCapitalEur !== undefined
+            ? ` · Stammkapital ${escapeHtml(formatMoney(company.shareCapitalEur, "€"))}`
+            : ""
+        }</div>
         <div class="muted">${escapeHtml(company.financeNote)}</div>
       </td>
       <td>${company.countries.map((c) => escapeHtml(c)).join(", ")}</td>
@@ -599,11 +614,48 @@ function drawBalanceChart(filters: Filters): void {
       plugins: { legend: { position: "bottom" } },
       scales: {
         y: {
-          title: { display: true, text: "Bilanzsumme (Mio. €)" },
+          type: "logarithmic",
+          title: { display: true, text: "Bilanzsumme (Mio. €, log.)" },
           ticks: {
             callback: (value) => `${(Number(value) / 1e6).toLocaleString("de-DE")}`,
           },
         },
+      },
+    },
+  });
+}
+
+function drawStructureChart(filters: Filters): void {
+  const rows = structureRows(filterCompanies(companies, filters));
+  if (rows.length === 0) {
+    destroyChart("chart-structure");
+    return;
+  }
+  const labels: string[] = [];
+  for (const row of rows) {
+    labels.push(`${row.label} · Aktiva`, `${row.label} · Passiva`);
+  }
+  const toMio = (value: number) => value / 1e6;
+  const fixed = rows.flatMap((row) => [toMio(row.fixedAssets), null]);
+  const current = rows.flatMap((row) => [toMio(row.currentAssets), null]);
+  const equity = rows.flatMap((row) => [null, toMio(row.equity)]);
+  const debt = rows.flatMap((row) => [null, toMio(row.debt)]);
+  makeChart("chart-structure", {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [
+        { label: "Anlagevermögen", data: fixed, backgroundColor: palette.forest, stack: "s" },
+        { label: "Umlaufvermögen", data: current, backgroundColor: palette.moss, stack: "s" },
+        { label: "Eigenkapital", data: equity, backgroundColor: palette.sand, stack: "s" },
+        { label: "Fremdkapital", data: debt, backgroundColor: palette.copper, stack: "s" },
+      ],
+    },
+    options: {
+      plugins: { legend: { position: "bottom" } },
+      scales: {
+        x: { stacked: true, ticks: { autoSkip: false } },
+        y: { stacked: true, title: { display: true, text: "Mio. €" } },
       },
     },
   });

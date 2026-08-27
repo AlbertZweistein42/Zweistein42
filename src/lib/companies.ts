@@ -36,6 +36,39 @@ export function balanceTimeline(items: Company[]): { years: number[]; series: Ma
   return { years: [...years].sort((a, b) => a - b), series };
 }
 
+export interface StructureRow {
+  label: string;
+  fixedAssets: number;
+  currentAssets: number;
+  equity: number;
+  debt: number;
+  equityRatioPct: number;
+}
+
+// Bilanzstruktur (Aktiv- und Passivseite) für Firmen mit offengelegtem,
+// vollständigem Jahresabschluss. Fremdkapital = Bilanzsumme − Eigenkapital.
+export function structureRows(items: Company[]): StructureRow[] {
+  const rows: StructureRow[] = [];
+  for (const company of companiesWithBalance(items)) {
+    const latest = latestBalance(company);
+    if (
+      latest?.totalAssetsEur !== undefined &&
+      latest.equityEur !== undefined &&
+      latest.fixedAssetsEur !== undefined
+    ) {
+      rows.push({
+        label: `${company.name} ${latest.year}`,
+        fixedAssets: latest.fixedAssetsEur,
+        currentAssets: latest.totalAssetsEur - latest.fixedAssetsEur,
+        equity: latest.equityEur,
+        debt: latest.totalAssetsEur - latest.equityEur,
+        equityRatioPct: latest.equityRatioPct ?? (latest.equityEur / latest.totalAssetsEur) * 100,
+      });
+    }
+  }
+  return rows;
+}
+
 export function disclosureLabel(disclosure: Disclosure): string {
   switch (disclosure) {
     case "veroeffentlicht":

@@ -38,6 +38,8 @@ export type Disclosure =
 export interface BalancePoint {
   year: number;
   totalAssetsEur?: number;
+  fixedAssetsEur?: number;
+  currentAssetsEur?: number;
   equityEur?: number;
   equityRatioPct?: number;
 }
@@ -51,6 +53,7 @@ export interface Company {
   hq: string;
   foundedYear?: number;
   register: string;
+  shareCapitalEur?: number;
   channel: string;
   employees?: string;
   disclosure: Disclosure;
